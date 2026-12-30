@@ -1,0 +1,10 @@
+{
+  "name": "paylink-test",
+  "private": true,
+  "scripts": {
+    "start": "node API.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2"
+  }
+}

@@ -1,0 +1,7 @@
+$kind: collection
+description: "Use Run > Functional > Local to send all four requests in order. For one request, open Create payment and click Send."
+variables:
+  baseUrl: http://127.0.0.1:8000
+  merchantId: M001
+  paymentId: ""
+  amount: "10000"

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/merchants/{{merchantId}}/balance"
+method: GET
+order: 4000

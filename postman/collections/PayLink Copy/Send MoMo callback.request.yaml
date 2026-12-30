@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/callbacks/momo"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "payment_id": "{{paymentId}}",
+      "status": "SUCCESS",
+      "provider_txn_id": "MP-{{paymentId}}",
+      "amount": {{amount}}
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      if (!pm.collectionVariables.get('paymentId')) throw new Error('Create a payment first');
+      const body = pm.variables.replaceIn(pm.request.body.raw);
+      const encoder = new TextEncoder();
+      const key = await crypto.subtle.importKey('raw', encoder.encode('paylink_test_secret'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const bytes = await crypto.subtle.sign('HMAC', key, encoder.encode(body));
+      const signature = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
+      pm.request.headers.upsert({ key: 'X-PayLink-Signature', value: signature });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "PayLink",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000" },
+    { "key": "merchantId", "value": "M001" },
+    { "key": "paymentId", "value": "" },
+    { "key": "amount", "value": "10000" }
+  ],
+  "item": [
+    {
+      "name": "Create payment",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/payments",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "{{$guid}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"merchant_id\": \"{{merchantId}}\",\n  \"amount\": {{amount}},\n  \"phone\": \"255700000000\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.unset('paymentId');",
+              "if (pm.response.code === 201) pm.collectionVariables.set('paymentId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Send MoMo callback",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/callbacks/momo",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_id\": \"{{paymentId}}\",\n  \"status\": \"SUCCESS\",\n  \"provider_txn_id\": \"MP-{{paymentId}}\",\n  \"amount\": {{amount}}\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.collectionVariables.get('paymentId')) throw new Error('Create a payment first');",
+              "const body = pm.variables.replaceIn(pm.request.body.raw);",
+              "const encoder = new TextEncoder();",
+              "const key = await crypto.subtle.importKey('raw', encoder.encode('paylink_test_secret'), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);",
+              "const bytes = await crypto.subtle.sign('HMAC', key, encoder.encode(body));",
+              "const signature = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');",
+              "pm.request.headers.upsert({ key: 'X-PayLink-Signature', value: signature });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get payment",
+      "request": { "method": "GET", "url": "{{baseUrl}}/payments/{{paymentId}}" }
+    },
+    {
+      "name": "Get shop balance",
+      "request": { "method": "GET", "url": "{{baseUrl}}/merchants/{{merchantId}}/balance" }
+    }
+  ]
+}

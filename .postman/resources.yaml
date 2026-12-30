@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 6101ef41-6ce9-43bf-85ed-dc6047336603
+
+cloudResources:
+  collections:
+    ../postman/collections/PayLink Copy: 974e171d-c8f5-4869-9713-fc6f2e7f9010
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/
